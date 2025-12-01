@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hometown Hub - Demo (SNS×喫茶店×大学生×AI)</title>
+  <style>
+    :root{
+      --bg:#f7fbf7;
+      --panel:#ffffff;
+      --accent:#4FB98A; /* warm green */
+      --accent-dark:#3a876a;
+      --muted:#6b7280;
+      --card-shadow: 0 6px 18px rgba(43, 56, 72, 0.06);
+      --glass: rgba(255,255,255,0.8);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+    }
+
+    /* top nav */
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:18px 24px;
+      background:linear-gradient(180deg,var(--panel), #f0fbf2);
+      border-bottom:1px solid rgba(0,0,0,0.04);
+      position:sticky; top:0; z-index:50;
+    }
+    .logo{
+      display:flex; align-items:center; gap:12px;
+    }
+    .logo .badge{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;box-shadow:0 6px 16px rgba(75,185,138,0.15)
+    }
+    .logo h1{margin:0;font-size:18px}
+    nav{display:flex; gap:12px; align-items:center}
+    nav button{background:transparent;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:600}
+    nav button.active{background:var(--accent); color:white; box-shadow:0 6px 14px rgba(75,185,138,0.12)}
+    .cta{background:var(--accent); color:white; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:700}
+
+    /* layout */
+    .container{max-width:1200px;margin:28px auto;padding:0 20px;display:grid;grid-template-columns:1fr 360px;gap:24px}
+    @media (max-width:980px){ .container{grid-template-columns:1fr; padding:0 16px} }
+
+    /* left main panel */
+    .panel{background:var(--panel); border-radius:12px; padding:20px; box-shadow:var(--card-shadow)}
+    .hero{display:flex;gap:18px; align-items:center}
+    .hero .left{flex:1}
+    .hero h2{margin:0;font-size:22px}
+    .hero p{margin:8px 0;color:var(--muted)}
+    .hero .demo-btn{margin-top:12px;background:var(--accent);color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+
+    /* projects */
+    .projects-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+    @media (max-width:980px){ .projects-grid{grid-template-columns:1fr} }
+    .proj{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfff9);box-shadow:0 6px 16px rgba(20,30,40,0.04);border:1px solid rgba(0,0,0,0.03)}
+    .proj h3{margin:0;color:var(--accent-dark)}
+    .tag{display:inline-block;background:rgba(79,185,138,0.12);color:var(--accent-dark);padding:6px 8px;border-radius:999px;font-size:12px;margin-right:8px}
+
+    /* right sidebar */
+    .sidebar{position:sticky;top:28px}
+    .card{background:var(--panel);padding:16px;border-radius:12px;box-shadow:var(--card-shadow);margin-bottom:16px}
+    .card h4{margin:0 0 8px 0}
+    .metric{display:flex;align-items:center;gap:12px}
+    .metric .num{font-size:20px;font-weight:800;color:var(--accent-dark)}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* task list (AI -> microtasks) */
+    .task-list{margin-top:12px}
+    .task{
+      display:flex;align-items:flex-start;gap:12px;padding:10px;border-radius:10px;border:1px dashed rgba(60,60,60,0.06); background:linear-gradient(180deg, rgba(79,185,138,0.03), transparent);
+    }
+    .task .tick{width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;background:white;cursor:pointer}
+    .task.done{opacity:0.6;text-decoration:line-through}
+
+    /* project detail modal/area */
+    .detail{margin-top:18px}
+    .detail .lead{color:var(--muted);font-size:14px}
+    .reel-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .reel{width:150px;height:100px;background:linear-gradient(180deg,#fff,#f2f8f2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:700;border:1px solid rgba(0,0,0,0.03)}
+
+    /* mypage */
+    .mypage-wrap{padding:20px}
+    .profile{display:flex;gap:12px;align-items:center}
+    .avatar{width:84px;height:84px;border-radius:14px;background:linear-gradient(180deg,#fff,#f2fff6);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--accent-dark);font-weight:800;box-shadow:0 6px 18px rgba(79,185,138,0.08)}
+    .xp{height:12px;background:#e6f4ee;border-radius:999px;overflow:hidden}
+    .xp > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-dark));width:40%}
+
+    .achieve-grid{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .ach-card{width:140px;height:140px;border-radius:12px;background:linear-gradient(180deg,#fff,#f8fff8);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--card-shadow);text-align:center;padding:12px}
+
+    /* modal */
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;z-index:60}
+    .modal{background:white;padding:20px;border-radius:12px;max-width:520px;width:92%;box-shadow:0 18px 50px rgba(0,0,0,0.18)}
+    .modal h3{margin-top:0}
+    .btn{background:var(--accent);color:white;border:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+
+    footer{margin-top:30px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="badge">HH</div>
+      <div>
+        <h1>Hometown Hub</h1>
+        <div style="font-size:13px;color:var(--muted)">鳥取 × 大学生 × SNS支援</div>
+      </div>
+    </div>
+
+    <nav>
+      <button id="nav-home" class="active" onclick="show('home')">ホーム</button>
+      <button id="nav-project" onclick="show('project')">プロジェクト</button>
+      <button id="nav-mypage" onclick="show('mypage')">マイページ</button>
+      <button class="cta" onclick="startDemo()">デモ体験</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- LEFT: main content -->
+    <div>
+
+      <!-- HOME -->
+      <section id="home" class="panel">
+        <div class="hero">
+          <div class="left">
+            <h2>鳥取の小さな店を、大学生とAIで応援する</h2>
+            <p>SNS運用（Instagramリール）に特化した1ヶ月短期プロジェクト。<strong>成果：リール3本 + フォロワー10%アップ</strong>を約束するデモ</p>
+            <button class="demo-btn" onclick="focusProject()">喫茶店プロジェクトを見る</button>
+          </div>
+          <div class="right" style="min-width:220px">
+            <div class="card">
+              <h4>1ヶ月での成果物</h4>
+              <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+                <div style="flex:1">
+                  <div style="font-weight:800;font-size:18px">リール × 3</div>
+                  <div class="small">企画 → 撮影 → 編集 → 投稿</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="metric"><div class="num">+10%</div><div class="small">フォロワー</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <h4>実績証明書（サンプル）</h4>
+              <div class="small">プロジェクト完了後、自動で発行される「職務経歴書に使える証明書」</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px" class="section panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">注目プロジェクト</h3>
+            <div class="small">ターゲット：米子の個人喫茶店</div>
+          </div>
+
+          <div class="projects-grid" style="margin-top:12px">
+            <div class="proj" onclick="openProjectSample()">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3>喫茶・よねこ（サンプル）</h3>
+                  <div class="small">米子市 / SNSが苦手な店主</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="tag">SNS</div><div style="height:6px"></div>
+                  <div class="tag" style="background:rgba(79,185,138,0.08);color:var(--accent-dark)">低予算</div>
+                </div>
+              </div>
+              <p class="detail lead">AIが課題を言語化 → 学生が短時間でリールを制作して投稿。成果を数値で保証します。</p>
+
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+                <div class="btn" onclick="openProjectSample()">詳細を見る</div>
+                <div style="background:#fff;border:1px solid rgba(0,0,0,0.06);padding:10px;border-radius:8px">デモ申請</div>
+              </div>
+            </div>
+
+            <div class="proj">
+              <h3>商店街デジタルマップ化</h3>
+              <div class="small">高岡市 / 地域観光</div>
+              <p class="detail lead">地元の風景を切り取った短尺動画で観光誘致。学生が編集・投稿を担当。</p>
+            </div>
+
+            <div class="proj">
+              <h3>伝統工芸のミニ展示</h3>
+              <div class="small">金沢 / 職人技</div>
+              <p class="detail lead">和紙や陶芸の魅力をリールで可視化し、若年層にリーチ。</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- AI Tasks area (sample) -->
+        <div class="panel detail" id="ai-tasks">
+          <h4>AIが作成したマイクロタスク（例）</h4>
+          <div class="task-list">
+            <div class="task" data-id="t1">
+              <div class="tick" onclick="toggleTask(this)"><span>✓</span></div>
+              <div>
+                <div style="font-weight:700">スマホで店舗内の短いB-rollを撮る（30秒）</div>
+                <div class="small">推定時間：15分</div>
+              </div>
+            </div>
+
+            <div class="task" data-id="t2">
+              <div class="tick" onclick="toggleTask(this)"><span>✓</span></div>
+              <div>
+                <div style="font-weight:700">メニューとオーナーの短いコメントを録る（10秒×2）</div>
+                <div class="small">推定時間：10分</div>
+              </div>
+            </div>
+
+            <div class="task" data-id="t3">
+              <div class="tick" onclick="toggleTask(this)"><span>✓</span></div>
+              <div>
+                <div style="font-weight:700">AIが作成した投稿文を確認・微修正する</div>
+                <div class="small">推定時間：10分</div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:10px">
+              <button class="btn" onclick="simulateCampaign()">タスク完了→キャンペーンを実行（フォロワー10%増）</button>
+              <button style="background:#fff;border:1px solid rgba(0,0,0,0.06);padding:10px;border-radius:8px" onclick="openProjectSample()">プロジェクト詳細へ</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PROJECT detail (in-page "page") -->
+      <section id="project" class="panel hidden">
+        <h3>喫茶・よねこ プロジェクト詳細（サンプル）</h3>
+        <p class="lead">店主：山田さん — 「若者が来なくて困ってる。SNSは苦手で、やり方が分からない」</p>
+
+        <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap">
+          <div style="flex:1;min-width:260px">
+            <div class="card">
+              <h4>AIが言語化した課題</h4>
+              <p class="small">「若者の来店数が月間変動が大きく、SNSでの接点がほぼない」</p>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <h4>AIが作ったタスク（分解）</h4>
+              <div style="margin-top:8px">
+                <div><strong>タスクA.</strong> リール構成案（30秒）を生成</div>
+                <div><strong>タスクB.</strong> 店舗B-roll撮影（30秒）</div>
+                <div><strong>タスクC.</strong> 投稿文とハッシュタグ生成</div>
+              </div>
+            </div>
+
+          </div>
+
+          <div style="width:320px">
+            <div class="card">
+              <h4>学生の役割（例）</h4>
+              <ol style="padding-left:18px;margin:8px 0;color:var(--muted)">
+                <li>撮影（スマホ）</li>
+                <li>簡易編集（スマホアプリ）</li>
+                <li>投稿（投稿時間・文面はAI提案）</li>
+              </ol>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <h4>成果証明（サンプル）</h4>
+              <div class="small">期間：2025-06-01〜2025-06-30<br>成果：リール3本 / フォロワー +10.3%</div>
+              <div style="margin-top:10px">
+                <button class="btn" onclick="openCert()">実績証明書を見る</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px">
+          <button class="btn" onclick="show('home')">← ホームに戻る</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <aside class="sidebar">
+      <div class="card">
+        <h4>現在のキャンペーン</h4>
+        <div class="metric" style="margin-top:8px">
+          <div>
+            <div class="small">対象アカウント</div>
+            <div class="num" id="acc-name">喫茶・よねこ</div>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div class="small">現在のフォロワー</div>
+            <div class="num" id="followers">1200</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>進捗</h4>
+        <div style="margin-top:8px">
+          <div class="small">プロジェクト期間</div>
+          <div style="font-weight:800">1ヶ月（短期集中）</div>
+          <div style="height:10px"></div>
+          <div class="small">XP</div>
+          <div class="xp" style="margin-top:6px"><i style="width:40%"></i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>学生インセンティブ</h4>
+        <div class="small">完了で「実績証明書」を発行。職務経歴書に使える形式。</div>
+      </div>
+    </aside>
+
+    <!-- MYPAGE (hidden section) -->
+    <section id="mypage" class="panel hidden" style="grid-column:1/ -1">
+      <div class="mypage-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div class="profile card">
+            <div class="profile" style="align-items:center">
+              <div class="avatar">AK</div>
+              <div>
+                <div style="font-weight:800">Aki（大学生）</div>
+                <div class="small">参加プロジェクト：1件</div>
+                <div style="margin-top:8px">
+                  <div class="small">経験値</div>
+                  <div class="xp" style="width:220px"><i id="xpbar" style="width:40%"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:240px">
+            <div class="card">
+              <h4>アチーブメント</h4>
+              <div class="achieve-grid" style="display:flex;gap:10px;flex-wrap:wrap">
+                <div class="ach-card">🏅 初リール制作</div>
+                <div class="ach-card">⚡ フォロワー +10%</div>
+                <div class="ach-card">📈 レポート提出</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+          <button class="btn" onclick="downloadCert()">実績証明書をダウンロード</button>
+          <button style="background:#fff;border:1px solid rgba(0,0,0,0.06);padding:8px;border-radius:8px" onclick="show('home')">ホームに戻る</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    © 2025 Hometown Hub — Demo for pitch. Built for 米子の個人喫茶店 × 学生 × AI flow.
+  </footer>
+
+  <!-- modal placeholders -->
+  <div id="modal-root" style="display:none"></div>
+
+  <script>
+    // simple SPA show/hide
+    function show(id){
+      // hide all panels (home, project, mypage)
+      ['home','project','mypage'].forEach(k=>{
+        document.getElementById(k).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+
+      // nav active
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+      if(id==='home') document.getElementById('nav-home').classList.add('active');
+      if(id==='project') document.getElementById('nav-project').classList.add('active');
+      if(id==='mypage') document.getElementById('nav-mypage').classList.add('active');
+      // scroll top small delay
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // focus to project area
+    function focusProject(){
+      show('project');
+      // small visual cue
+      const el = document.querySelector('#project .card');
+      if(el){
+        el.style.transform='scale(0.995)';
+        setTimeout(()=>el.style.transform='none',200);
+      }
+    }
+
+    // open detailed project modal / section
+    function openProjectSample(){
+      show('project');
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    // toggle microtask done
+    function toggleTask(el){
+      const task = el.parentElement;
+      const done = task.classList.toggle('done');
+      if(done){
+        el.style.background = 'linear-gradient(135deg,var(--accent),var(--accent-dark))';
+        el.querySelector('span').style.color='white';
+      } else {
+        el.style.background='white';
+        el.querySelector('span').style.color='black';
+      }
+    }
+
+    // simulate campaign -> follower increase (10%)
+    function simulateCampaign(){
+      const fEl = document.getElementById('followers');
+      const current = parseInt(fEl.textContent,10) || 0;
+      const inc = Math.max( Math.round(current * 0.10), 1 );
+      const newVal = current + inc;
+
+      // animated counter
+      animateCounter(fEl, current, newVal, 800);
+      // update xp bar for student
+      const xp = document.getElementById('xpbar');
+      xp.style.width = Math.min(100, Math.min(100, parseInt(xp.style.width) || 40) + 10) + '%';
+
+      // show modal success
+      openModal(`<h3>キャンペーン実行完了</h3>
+        <p>フォロワーが <strong>+${inc}</strong> 増えました（${current} → ${newVal}）</p>
+        <div style="margin-top:12px;text-align:right"><button class="btn" onclick="closeModal()">OK</button></div>
+      `);
+    }
+
+    // animate numeric counter
+    function animateCounter(el, from, to, duration){
+      const start = performance.now();
+      function step(now){
+        const t = Math.min(1,(now-start)/duration);
+        const v = Math.round(from + (to-from)*t);
+        el.textContent = v;
+        if(t<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    // modal helpers
+    function openModal(html){
+      const root = document.getElementById('modal-root');
+      root.style.display='block';
+      root.innerHTML = `<div class="modal-bg" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">${html}</div>
+      </div>`;
+    }
+    function closeModal(){ document.getElementById('modal-root').style.display='none'; document.getElementById('modal-root').innerHTML=''; }
+
+    // open certificate sample
+    function openCert(){
+      openModal(`<h3>実績証明書（サンプル）</h3>
+        <p><strong>担当：</strong>Aki（大学生）</p>
+        <p><strong>成果：</strong>Instagramリール3本作成、フォロワー +10.3%</p>
+        <p class="small">自動発行フォーマット — 職務経歴書に添付可能</p>
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn" onclick="downloadCert(); closeModal()">ダウンロード</button>
+        </div>
+      `);
+    }
+
+    // simulate download (creates a simple text file)
+    function downloadCert(){
+      const content = `実績証明書\n担当: Aki\n成果: Instagramリール3本, フォロワー +10.3%`;
+      const blob = new Blob([content], {type: 'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'achievement_certificate.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      alert('実績証明書（テキスト）をダウンロードしました。');
+    }
+
+    // demo start: scroll to tasks
+    function startDemo(){
+      show('home');
+      setTimeout(()=>{ document.getElementById('ai-tasks').scrollIntoView({behavior:'smooth', block:'center'}); }, 300);
+    }
+
+    // init default followers
+    document.addEventListener('DOMContentLoaded', ()=> {
+      document.getElementById('followers').textContent = '1200';
+      // ensure xpbar width updated if modified
+      const xp = document.getElementById('xpbar');
+      if(!xp.style.width) xp.style.width = '40%';
+    });
+
+  </script>
+</body>
+</html>
